@@ -54,6 +54,8 @@ For example, `2.6.15` publishes `2.6.15`, `2.6`, `2` and `latest`.
 
 `FASTCGI_READ_TIMEOUT` applies to the bundled Nginx configuration. Custom configurations can opt in by including `/etc/wallabag/fastcgi-read-timeout.conf`.
 
+To set any of these environment variables from a file (for instance a Docker Secret), append `__FILE` to the name of the environment variable.
+
 ## SQLite
 
 The easiest way to start wallabag is to use the SQLite backend. You can spin that up with
