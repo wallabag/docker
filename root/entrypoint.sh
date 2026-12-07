@@ -7,6 +7,19 @@ COMMAND_ARG2="$2"
 
 cd /var/www/wallabag || exit
 
+# Docker secrets support: for every VAR_FILE=/path, set VAR to the file's content.
+# The content is never evaluated by the shell.
+for file_var in $(env | sed -n 's/^\([A-Za-z_][A-Za-z0-9_]*\)_FILE=.*/\1/p'); do
+    secret_path="$(printenv "${file_var}_FILE")"
+    if [ ! -f "$secret_path" ] || [ ! -r "$secret_path" ]; then
+        echo "ERROR: ${file_var}_FILE does not point to a readable file." >&2
+        exit 1
+    fi
+    secret_value="$(cat "$secret_path")"
+    export "${file_var}=${secret_value}"
+done
+unset file_var secret_path secret_value
+
 wait_for_database() {
     timeout 60s /bin/sh -c "$(cat << EOF
         until echo 'Waiting for database ...' \
