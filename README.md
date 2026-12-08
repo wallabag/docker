@@ -52,7 +52,7 @@ For example, `2.6.15` publishes `2.6.15`, `2.6`, `2` and `latest`.
 - `-e PHP_MEMORY_LIMIT=...` (allows you to change the PHP `memory_limit` value. defaults to 256M, and should be a number and unit, eg. 512K, 128M, 2G, or a number of bytes)
 - `-e FASTCGI_READ_TIMEOUT=...` (sets the Nginx timeout between successive reads from PHP-FPM. Defaults to `300s`; for example, use `900s` or `15m` for 15 minutes. This does not change PHP execution limits or reverse-proxy timeouts.)
 
-Any variable can also be supplied from a file (e.g. Docker secrets) by appending `_FILE` to its name, for example `-e SYMFONY__ENV__DATABASE_PASSWORD_FILE=/run/secrets/db_password`. The file content (without the trailing newline) overrides the plain variable. The container exits if the file is not readable.
+The `SYMFONY__ENV__*` variables, `MYSQL_ROOT_PASSWORD` and `POSTGRES_PASSWORD` can also be supplied from a file (e.g. Docker secrets) by appending `_FILE` to their name, for example `-e SYMFONY__ENV__DATABASE_PASSWORD_FILE=/run/secrets/db_password`. The file content (without the trailing newline) overrides the plain variable. The container exits if the file is not readable.
 
 `FASTCGI_READ_TIMEOUT` applies to the bundled Nginx configuration. Custom configurations can opt in by including `/etc/wallabag/fastcgi-read-timeout.conf`.
 

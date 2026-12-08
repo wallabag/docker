@@ -7,18 +7,20 @@ COMMAND_ARG2="$2"
 
 cd /var/www/wallabag || exit
 
-# Docker secrets support: for every VAR_FILE=/path, set VAR to the file's content.
-# The content is never evaluated by the shell.
-for file_var in $(env | sed -n 's/^\([A-Za-z_][A-Za-z0-9_]*\)_FILE=.*/\1/p'); do
-    secret_path="$(printenv "${file_var}_FILE")"
+# Docker secrets support: for every supported VAR_FILE=/path, set VAR to the file's content.
+# Only wallabag settings are considered (not e.g. SSL_CERT_FILE) and the content is never
+# evaluated by the shell. Keys are read via awk's ENVIRON so multiline values cannot spoof them.
+for file_key in $(awk 'BEGIN { for (k in ENVIRON) if (k ~ /^(SYMFONY__ENV__.+|MYSQL_ROOT_PASSWORD|POSTGRES_PASSWORD)_FILE$/) print k }'); do
+    file_var="${file_key%_FILE}"
+    secret_path="$(printenv "$file_key")"
     if [ ! -f "$secret_path" ] || [ ! -r "$secret_path" ]; then
-        echo "ERROR: ${file_var}_FILE does not point to a readable file." >&2
+        echo "ERROR: ${file_key} does not point to a readable file." >&2
         exit 1
     fi
     secret_value="$(cat "$secret_path")"
     export "${file_var}=${secret_value}"
 done
-unset file_var secret_path secret_value
+unset file_key file_var secret_path secret_value
 
 wait_for_database() {
     timeout 60s /bin/sh -c "$(cat << EOF
