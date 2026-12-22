@@ -8,12 +8,11 @@ COMMAND_ARG2="$2"
 cd /var/www/wallabag || exit
 
 wait_for_database() {
-    timeout 60s /bin/sh -c "$(cat << EOF
-        until echo 'Waiting for database ...' \
-            && nc -z ${SYMFONY__ENV__DATABASE_HOST} ${SYMFONY__ENV__DATABASE_PORT} < /dev/null > /dev/null 2>&1 ; \
+    timeout 60s /bin/sh -c '
+        until echo "Waiting for database ..." \
+            && nc -z "$1" "$2" < /dev/null > /dev/null 2>&1 ; \
         do sleep 1 ; done
-EOF
-)"
+    ' sh "$SYMFONY__ENV__DATABASE_HOST" "$SYMFONY__ENV__DATABASE_PORT"
 }
 
 install_wallabag() {
