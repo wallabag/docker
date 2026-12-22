@@ -25,8 +25,13 @@ provisioner() {
     SQLITE_DB_DIR="/var/www/wallabag/data/db"
     SQLITE_DB_FILEPATH="$SQLITE_DB_DIR/wallabag.sqlite"
 
-    # Replace environment variables
-    envsubst < /etc/wallabag/parameters.template.yml > app/config/parameters.yml
+    # JSON strings are valid YAML; keep the original password for database provisioning.
+    database_password="$(php -r '
+        $password = getenv("SYMFONY__ENV__DATABASE_PASSWORD");
+        echo json_encode($password === false || $password === "" ? null : $password, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE);
+    ')"
+    SYMFONY__ENV__DATABASE_PASSWORD="$database_password" envsubst < /etc/wallabag/parameters.template.yml > app/config/parameters.yml
+    unset database_password
     envsubst < /etc/wallabag/php-wallabag.template.ini > /etc/php83/conf.d/50_wallabag.ini
 
     # Wait for external database

@@ -12,7 +12,7 @@ services:
       - SYMFONY__ENV__DATABASE_PORT=3306
       - SYMFONY__ENV__DATABASE_NAME=wallabag
       - SYMFONY__ENV__DATABASE_USER=wallabag
-      - SYMFONY__ENV__DATABASE_PASSWORD=wallapass
+      - "SYMFONY__ENV__DATABASE_PASSWORD=wallapass # secret"
     ports:
       - "127.0.0.1:80:80"
   db:
